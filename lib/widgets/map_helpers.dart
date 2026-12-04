@@ -19,11 +19,11 @@ const _darkMatrix = <double>[
   0, 0, 0, 1, 0,
 ];
 
-// light: ~90 % desaturated + a small lift with a faint lavender tint => pearl-white map
+// Pure white / light gray map: fully desaturated + strong lift
 const _lightMatrix = <double>[
-  0.2913, 0.6437, 0.0650, 0, 6, //
-  0.1913, 0.7437, 0.0650, 0, 12,
-  0.1613, 0.6137, 0.1350, 0, 8,
+  0.2126, 0.7152, 0.0722, 0, 70, // strong lift to pure white/gray
+  0.2126, 0.7152, 0.0722, 0, 70,
+  0.2126, 0.7152, 0.0722, 0, 70,
   0, 0, 0, 1, 0,
 ];
 

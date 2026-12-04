@@ -615,27 +615,25 @@ class _IdlePanel extends StatelessWidget {
   final void Function(Place?, String) onQuick;
   const _IdlePanel({required this.onDest, required this.onQuick});
 
-  /// Shortcut tile: neutral square, icon in ink, label under it.
-  Widget _tile(BuildContext context, IconData icon, String label, Color c, VoidCallback onTap) {
-    final p = context.p;
+  Widget _quickTile(BuildContext context, IconData icon, String label, VoidCallback onTap) {
     return Expanded(
       child: Pressable(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 16),
           decoration: BoxDecoration(
-            color: p.fill,
-            borderRadius: BorderRadius.circular(16),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 16, offset: const Offset(0, 4)),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: p.text, size: 22),
-              const SizedBox(height: 6),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: p.text, fontWeight: FontWeight.w700, fontSize: 12)),
+              Icon(icon, color: Brand.primary, size: 28),
+              const SizedBox(height: 8),
+              Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
             ],
           ),
         ),
@@ -647,116 +645,122 @@ class _IdlePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final p = context.p;
-    final h = MediaQuery.of(context).size.height;
-    final recents = app.recents.take(4).toList();
-    return GlassCard(
-      radius: 24,
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: h * .36),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _Handle(),
-              // ── search bar ──
-              Pressable(
-                onTap: onDest,
-                child: Container(
-                  height: 54,
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 10, 0),
-                  decoration: BoxDecoration(
-                    color: p.fill,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.search_rounded, color: p.text, size: 24),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text('کجا می‌خواهید بروید؟',
-                            style: TextStyle(
-                                fontSize: 15.5, fontWeight: FontWeight.w700, color: p.sub)),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: p.card,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(Icons.schedule_rounded, size: 14, color: p.text),
-                          const SizedBox(width: 4),
-                          Text('الان',
-                              style: TextStyle(
-                                  fontSize: 12, fontWeight: FontWeight.w800, color: p.text)),
-                        ]),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              // ── shortcuts ──
-              Row(
-                children: [
-                  _tile(context, Icons.home_rounded, 'خانه', Brand.primary,
-                      () => onQuick(app.profile.home, 'خانه')),
-                  const SizedBox(width: 8),
-                  _tile(context, Icons.work_rounded, 'محل کار', Brand.cyan,
-                      () => onQuick(app.profile.work, 'محل کار')),
-                  const SizedBox(width: 8),
-                  _tile(context, Icons.shopping_bag_rounded, 'فروشگاه‌ها', Brand.accent,
-                      () => app.setMode(ServiceMode.shop)),
-                  const SizedBox(width: 8),
-                  _tile(context, Icons.casino_rounded, 'گردونه شانس', Brand.warn,
-                      () => Navigator.of(context).push(fadeRoute(const ClubScreen()))),
+    return Container(
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Search bar floating style
+          Pressable(
+            onTap: onDest,
+            child: Container(
+              height: 58,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, 6)),
                 ],
               ),
-              // ── recent places as chips ──
-              if (recents.isNotEmpty) ...[
-                const SizedBox(height: 10),
+              child: Row(
+                children: [
+                  const Icon(Icons.search_rounded, color: Brand.primary, size: 26),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text('کجا می‌خوای بری؟',
+                        style: TextStyle(color: p.sub, fontSize: 16, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          // Quick tiles
+          Row(
+            children: [
+              _quickTile(context, Icons.home_rounded, 'خانه', () => onQuick(app.profile.home, 'خانه')),
+              const SizedBox(width: 10),
+              _quickTile(context, Icons.work_rounded, 'محل کار', () => onQuick(app.profile.work, 'محل کار')),
+              const SizedBox(width: 10),
+              _quickTile(context, Icons.shopping_bag_rounded, 'فروشگاه‌ها', () => app.setMode(ServiceMode.shop)),
+              const SizedBox(width: 10),
+              _quickTile(context, Icons.confirmation_number_rounded, 'گردونه شانس', () => Navigator.of(context).push(fadeRoute(const ClubScreen()))),
+            ],
+          ),
+          const SizedBox(height: 14),
+          // Bottom action card
+          GlassCard(
+            radius: 22,
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.my_location_rounded, color: Brand.primary, size: 22),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text('موقعیت فعلی شما', style: TextStyle(color: p.sub, fontSize: 13))),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text('بلوار صدرا، خیابان بهار', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(color: Brand.primarySoft, borderRadius: BorderRadius.circular(12)),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.flash_on_rounded, color: Brand.primary, size: 18),
+                            SizedBox(width: 6),
+                            Text('سریع‌ترین مسیر', style: TextStyle(color: Brand.primary, fontWeight: FontWeight.w700, fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Pressable(
+                      onTap: onDest,
+                      child: const Row(
+                        children: [
+                          Text('انتخاب مقصد', style: TextStyle(fontWeight: FontWeight.w700)),
+                          SizedBox(width: 4),
+                          Icon(Icons.location_on_rounded, color: Brand.primary, size: 20),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 SizedBox(
-                  height: 34,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: recents.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
-                    itemBuilder: (_, i) => PillChip(
-                      label: recents[i].name,
-                      icon: Icons.history_rounded,
-                      onTap: () => onQuick(recents[i], recents[i].name),
+                  width: double.infinity,
+                  height: 56,
+                  child: FilledButton(
+                    onPressed: onDest,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Brand.primary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('درخواست سفر', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                        SizedBox(width: 8),
+                        Icon(Icons.arrow_back_rounded, size: 22),
+                      ],
                     ),
                   ),
                 ),
               ],
-              const SizedBox(height: 10),
-              // ── slim promo strip ──
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                decoration: BoxDecoration(
-                  gradient: Brand.gradient,
-                  borderRadius: BorderRadius.circular(14),
-                  border: p.dark ? Border.all(color: const Color(0x26FFFFFF)) : null,
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.local_offer_rounded, color: Color(0xFFF5B83D), size: 18),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text('۲۰٪ تخفیف سفر • کد SAFARO20',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5)),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

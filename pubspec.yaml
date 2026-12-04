@@ -18,11 +18,21 @@ dependencies:
   google_fonts: ^6.2.1
   geolocator: ^13.0.1
   url_launcher: ^6.3.0
+  flutter_launcher_icons: ^0.14.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
 
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/myicon.png"   # مسیر آیکونت
+  adaptive_icon_background: "#FFFFFF"      # رنگ پس‌زمینه (برای اندروید)
+  adaptive_icon_foreground: "assets/icon/myicon.png"
+  min_sdk_android: 21
+  
 flutter:
   uses-material-design: true

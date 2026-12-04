@@ -37,10 +37,12 @@ TileLayer baseTiles(bool dark) => TileLayer(
       maxNativeZoom: 19,
       evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
       errorTileCallback: (tile, error, stackTrace) {},
-      tileBuilder: (context, tileWidget, tile) => ColorFiltered(
-        colorFilter: ColorFilter.matrix(dark ? _darkMatrix : _lightMatrix),
-        child: tileWidget,
-      ),
+      tileBuilder: dark
+          ? (context, tileWidget, tile) => ColorFiltered(
+              colorFilter: ColorFilter.matrix(_darkMatrix),
+              child: tileWidget,
+            )
+          : null,
     );
 
 /// Clean static route (white casing + green core). Used by the small maps; the

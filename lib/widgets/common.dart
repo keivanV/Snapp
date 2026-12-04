@@ -88,11 +88,11 @@ class _PressableState extends State<Pressable> {
       onTap: widget.onTap == null ? null : _handleTap,
       onLongPress: widget.onLongPress,
       child: AnimatedScale(
-        scale: _down ? .955 : 1,
-        duration: Duration(milliseconds: _down ? 110 : 320),
-        curve: _down ? Curves.easeOut : Curves.easeOutBack,
+        scale: _down ? .96 : 1,
+        duration: Duration(milliseconds: _down ? 100 : 420),
+        curve: _down ? Curves.easeOut : Curves.easeOutCubic,
         child: AnimatedOpacity(
-          opacity: _down ? .88 : 1,
+          opacity: _down ? .94 : 1,
           duration: const Duration(milliseconds: 110),
           child: widget.child,
         ),
@@ -120,7 +120,7 @@ class GlassCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.radius = 20,
+    this.radius = 24,
     this.blur = 18,
     this.opacity,
     this.border = true,
@@ -143,16 +143,22 @@ class GlassCard extends StatelessWidget {
         color: hasGrad ? null : (opacity == null ? p.card : alpha(p.card, opacity!)),
         gradient: gradient,
         borderRadius: br,
-        border: (border && p.dark) ? Border.all(color: p.border, width: 1) : null,
+        border: border
+            ? Border.all(
+                color: p.dark ? p.border : const Color(0xFFE8EEEA),
+                width: p.dark ? 1 : 0.8,
+              )
+            : null,
         boxShadow: !shadow
             ? null
             : hasGrad
-                ? [BoxShadow(color: alpha(gradientTint(gradient!), .22), blurRadius: 16, offset: const Offset(0, 6))]
+                ? [BoxShadow(color: alpha(gradientTint(gradient!), .28), blurRadius: 20, offset: const Offset(0, 8))]
                 : p.dark
-                    ? const [BoxShadow(color: Color(0x40000000), blurRadius: 16, offset: Offset(0, 6))]
+                    ? const [BoxShadow(color: Color(0x50000000), blurRadius: 18, offset: Offset(0, 8))]
                     : const [
-                        BoxShadow(color: Color(0x14101828), blurRadius: 18, offset: Offset(0, 6)),
-                        BoxShadow(color: Color(0x0A101828), blurRadius: 2, offset: Offset(0, 1)),
+                        BoxShadow(color: Color(0x12000000), blurRadius: 32, offset: Offset(0, 12)),
+                        BoxShadow(color: Color(0x06000000), blurRadius: 8, offset: Offset(0, 3)),
+                        BoxShadow(color: Color(0x0400D26A), blurRadius: 20, offset: Offset(0, 4)),
                       ],
       ),
       child: child,

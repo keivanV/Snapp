@@ -9,7 +9,7 @@ class Brand {
   static const ink = Color(0xFF14221C);
   static const primary = Color(0xFF00D26A); // main green
   static const primaryDeep = Color(0xFF00B35A);
-  static const primarySoft = Color(0xFFE6FAF0);
+  static const primarySoft = Color(0xFFE8F8F0);
   static const cyan = Color(0xFF2EDB93);
   static const accent = Color(0xFF00C46A);
   static const warn = Color(0xFFF5A623);
@@ -83,8 +83,8 @@ class Palette {
     surface: Color(0xFFFFFFFF),
     card: Color(0xFFFFFFFF),
     text: Color(0xFF14221C),
-    sub: Color(0xFF6B7A73),
-    border: Color(0xFFE7ECE9),
+    sub: Color(0xFF5C6B64),
+    border: Color(0xFFE5EBE7),
   );
 
   /// Neutral fill for inputs, chips and unselected tiles.
