@@ -28,6 +28,12 @@ class _HomeShellState extends State<HomeShell> {
     _app = AppScope.read(context);
     _app.tabNotifier.addListener(_onTab);
     _app.modeNotifier.addListener(_onTab);
+    // Request location once the main Activity is resumed (avoids invalid permission request).
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      if (!mounted) return;
+      await _app.ensureLocationPermission(openSettingsIfBlocked: false);
+    });
   }
 
   void _onTab() {
@@ -113,7 +119,7 @@ class _NavBar extends StatelessWidget {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 420),
                           decoration: BoxDecoration(
-                            color: p.dark ? const Color(0x2600D26A) : Brand.primarySoft,
+                            color: p.dark ? const Color(0x26000000) : Brand.primarySoft,
                             borderRadius: BorderRadius.circular(18),
                           ),
                         ),

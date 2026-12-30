@@ -90,7 +90,7 @@ class RouteLayer extends StatefulWidget {
     this.alternatives = const [],
     this.traveled = const [],
     this.progress = 0,
-    this.colors = const [Color(0xFF00D26A), Color(0xFF2EDB93), Color(0xFF00D26A)],
+    this.colors = const [Color(0xFF4F46E5), Color(0xFF818CF8), Color(0xFF4F46E5)],
     this.flow = true,
     this.drawIn = true,
   });

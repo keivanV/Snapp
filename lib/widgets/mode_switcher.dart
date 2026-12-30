@@ -19,13 +19,14 @@ class ModeSwitcher extends StatelessWidget {
       valueListenable: app.modeNotifier,
       builder: (context, mode, _) {
         final shop = mode == ServiceMode.shop;
+        final tint = Brand.tintForMode(shop);
         return GlassCard(
           radius: 28,
-          blur: 14,
-          border: false,
+          blur: 16,
+          border: true,
           padding: const EdgeInsets.all(4),
           child: SizedBox(
-            height: 42,
+            height: 44,
             child: Stack(
               children: [
                 AnimatedAlign(
@@ -39,9 +40,9 @@ class ModeSwitcher extends StatelessWidget {
                       duration: _dur,
                       curve: Curves.easeOutCubic,
                       decoration: BoxDecoration(
-                        gradient: Brand.gradient,
+                        gradient: Brand.forMode(shop),
                         borderRadius: BorderRadius.circular(24),
-                        boxShadow: glow(Brand.primary, o: .35, blur: 12, dy: 4),
+                        boxShadow: glow(tint, o: .30, blur: 12, dy: 4),
                       ),
                     ),
                   ),

@@ -302,7 +302,7 @@ class _WheelPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF00B35A), Color(0xFF2EDB93)],
+          colors: [Color(0xFF1F2937), Color(0xFF6B7280)],
         ).createShader(Rect.fromCircle(center: c, radius: r + 12)),
     );
     for (var i = 0; i < 24; i++) {
@@ -319,8 +319,8 @@ class _WheelPainter extends CustomPainter {
     canvas.rotate(angle);
     for (var i = 0; i < n; i++) {
       final isCredit = kWheelPrizes[i].credit > 0;
-      final colA = isCredit ? const Color(0xFF00D26A) : const Color(0xFFF5B83D);
-      final colB = isCredit ? const Color(0xFF00A859) : const Color(0xFFE9A21C);
+      final colA = isCredit ? const Color(0xFF111111) : const Color(0xFFF5B83D);
+      final colB = isCredit ? const Color(0xFF1F2937) : const Color(0xFFE9A21C);
       final start = -math.pi / 2 + i * seg - seg / 2;
       canvas.drawArc(
         Rect.fromCircle(center: Offset.zero, radius: r),

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import '../models/models.dart';
 import 'theme.dart';
 
-/// All routes are drawn in green.
-const routeGreen = Color(0xFF12D98F);
+/// Route colour — indigo (never green on the map).
+const routeGreen = Color(0xFF4F46E5);
 
 Color trafficColor(int level) => switch (level) {
-      0 => const Color(0xFF22C55E),
+      0 => const Color(0xFF6B7280),
       1 => const Color(0xFFFFB020),
       _ => const Color(0xFFFF4D6A),
     };
@@ -45,9 +45,9 @@ Color severityColor(int s) => switch (s) {
 
 const avatarGradients = <List<Color>>[
   [Color(0xFF2FD287), Color(0xFF009E52)],
-  [Color(0xFF38D996), Color(0xFF00B862)],
-  [Color(0xFF2EDB93), Color(0xFF0FA968)],
-  [Color(0xFF16C784), Color(0xFF38D996)],
-  [Color(0xFF27C97F), Color(0xFF16C784)],
-  [Color(0xFF00B862), Color(0xFF12B879)],
+  [Color(0xFF9CA3AF), Color(0xFF1F2937)],
+  [Color(0xFF6B7280), Color(0xFF374151)],
+  [Color(0xFF4B5563), Color(0xFF9CA3AF)],
+  [Color(0xFF6B7280), Color(0xFF4B5563)],
+  [Color(0xFF1F2937), Color(0xFF12B879)],
 ];

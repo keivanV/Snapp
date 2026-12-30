@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/theme.dart';
+import '../core/utils.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
 import 'support_chat_screen.dart';
+
+/// شماره سازنده اپ
+const kCreatorPhone = '09120212280';
 
 class SupportScreen extends StatelessWidget {
   final ValueChanged<int> onOpenTab;
@@ -14,15 +20,23 @@ class SupportScreen extends StatelessWidget {
     final p = context.p;
     final active = app.hasActiveTrip;
 
-    const faqs = [
-      ('پایش سفر چگونه کار می‌کند؟',
-          'از لحظه تخصیص راننده تا رسیدن به مقصد، موقعیت GPS، سرعت و مسیر به‌صورت لحظه‌ای ثبت و توسط تیم ایمنی رصد می‌شود.'),
-      ('کد سفر برای چیست؟',
-          'کد ۴ رقمی تضمین می‌کند سوار خودروی درست شده‌اید. فقط پس از رسیدن راننده اعلام کنید.'),
-      ('چطور کرایه برگشت می‌خورد؟',
-          'اگر مشکلی در سفر بود، از جزئیات سفر «گزارش مشکل» را بزنید. پس از بررسی، مبلغ به کیف پول بازمی‌گردد.'),
-      ('چطور با پشتیبانی تماس بگیرم؟',
-          'از چت آنلاین یا تماس مستقیم می‌توانید با تیم پشتیبانی در ارتباط باشید.'),
+    final faqs = [
+      (
+        'پایش سفر چگونه کار می‌کند؟',
+        'از لحظه تخصیص راننده تا رسیدن به مقصد، موقعیت GPS، سرعت و مسیر به‌صورت لحظه‌ای ثبت و توسط تیم ایمنی رصد می‌شود.',
+      ),
+      (
+        'کد سفر برای چیست؟',
+        'کد ۴ رقمی تضمین می‌کند سوار خودروی درست شده‌اید. فقط پس از رسیدن راننده اعلام کنید.',
+      ),
+      (
+        'چطور کرایه برگشت می‌خورد؟',
+        'اگر مشکلی در سفر بود، از جزئیات سفر «گزارش مشکل» را بزنید. پس از بررسی، مبلغ به کیف پول بازمی‌گردد.',
+      ),
+      (
+        'چطور با پشتیبانی تماس بگیرم؟',
+        'از چت آنلاین یا تماس مستقیم با سازنده اپ (${Fa.digits(kCreatorPhone)}) می‌توانید در ارتباط باشید.',
+      ),
     ];
 
     return Scaffold(
@@ -42,8 +56,8 @@ class SupportScreen extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: active
-                      ? [const Color(0xFF00D26A), const Color(0xFF00B35A)]
-                      : [const Color(0xFF00C46A), const Color(0xFF00A854)],
+                      ? [const Color(0xFF111111), const Color(0xFF1F2937)]
+                      : [const Color(0xFF374151), const Color(0xFF1F2937)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -79,8 +93,66 @@ class SupportScreen extends StatelessWidget {
                   Navigator.of(context).push(fadeRoute(const SupportChatScreen()));
                 })),
                 const SizedBox(width: 12),
-                Expanded(child: _actionCard(Icons.phone_outlined, 'تماس', () {})),
+                Expanded(
+                  child: _actionCard(Icons.phone_outlined, 'تماس با سازنده', () async {
+                    final uri = Uri(scheme: 'tel', path: kCreatorPhone);
+                    if (await canLaunchUrl(uri)) {
+                      await launchUrl(uri);
+                    } else {
+                      await Clipboard.setData(const ClipboardData(text: kCreatorPhone));
+                      if (context.mounted) {
+                        toast(context, 'شماره ${Fa.digits(kCreatorPhone)} کپی شد');
+                      }
+                    }
+                  }),
+                ),
               ],
+            ),
+            const SizedBox(height: 16),
+            GlassCard(
+              radius: 20,
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Brand.primarySoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.person_rounded, color: Brand.primary, size: 26),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('سازنده اپلیکیشن',
+                            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                        const SizedBox(height: 4),
+                        Text(
+                          Fa.digits(kCreatorPhone),
+                          style: TextStyle(
+                            color: p.sub,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14.5,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () async {
+                      await Clipboard.setData(const ClipboardData(text: kCreatorPhone));
+                      if (context.mounted) toast(context, 'شماره کپی شد');
+                    },
+                    icon: const Icon(Icons.copy_rounded, size: 20),
+                    color: Brand.primary,
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 24),
 
@@ -121,14 +193,17 @@ class SupportScreen extends StatelessWidget {
       child: GlassCard(
         radius: 18,
         padding: EdgeInsets.zero,
-        child: ExpansionTile(
-          title: Text(q, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: Text(a, style: const TextStyle(height: 1.6, fontSize: 13.5)),
-            ),
-          ],
+        child: Material(
+          color: Colors.transparent,
+          child: ExpansionTile(
+            title: Text(q, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Text(a, style: const TextStyle(height: 1.6, fontSize: 13.5)),
+              ),
+            ],
+          ),
         ),
       ),
     );

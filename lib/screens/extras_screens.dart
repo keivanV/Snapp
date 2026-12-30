@@ -159,7 +159,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 decoration: BoxDecoration(
                   gradient: Brand.gradientWarm,
                   borderRadius: BorderRadius.circular(30),
-                  boxShadow: [BoxShadow(color: alpha(const Color(0xFF00D26A), .4), blurRadius: 28, offset: const Offset(0, 10))],
+                  boxShadow: [BoxShadow(color: alpha(const Color(0xFF111111), .4), blurRadius: 28, offset: const Offset(0, 10))],
                 ),
                 child: Column(
                   children: [

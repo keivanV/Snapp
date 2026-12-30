@@ -62,6 +62,8 @@ class _LoginScreenState extends State<LoginScreen> {
       app.login(Fa.toEn(_phone.text.trim()), _name.text);
       app.tabNotifier.value = 0;
       app.modeNotifier.value = ServiceMode.ride;
+      // Permission is requested inside HomeShell after the Activity is ready.
+      if (!mounted) return;
       Navigator.of(context).pushReplacement(fadeRoute(const HomeShell()));
     }
   }

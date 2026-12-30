@@ -40,6 +40,8 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
     }
     app.tabNotifier.value = 0;
     app.modeNotifier.value = ServiceMode.ride;
+    // Permission is requested on HomeShell after the Activity is fully ready
+    // (requesting during splash often causes "invalid location permission request" on Android).
     Navigator.of(context).pushReplacement(fadeRoute(const HomeShell()));
   }
 

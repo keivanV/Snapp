@@ -18,11 +18,15 @@ if [ -f "$MANIFEST" ] && ! grep -q "android.permission.INTERNET" "$MANIFEST"; th
   echo "Added INTERNET permission to AndroidManifest.xml"
 fi
 
-# 2b. Location permissions (Android + iOS)
-if [ -f "$MANIFEST" ] && ! grep -q "ACCESS_FINE_LOCATION" "$MANIFEST"; then
-  sed -i.bak 's|<application|<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <application|' "$MANIFEST"
-  rm -f "$MANIFEST.bak"
-  echo "Added location permissions to AndroidManifest.xml"
+# 2b. Location permissions (Android) — required or OS returns "invalid location permission request"
+if [ -f "$MANIFEST" ]; then
+  for p in INTERNET ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION ACCESS_NETWORK_STATE; do
+    if ! grep -q "android.permission.$p" "$MANIFEST"; then
+      sed -i.bak "s|<application|    <uses-permission android:name=\"android.permission.$p\"/>\n    <application|" "$MANIFEST"
+      rm -f "$MANIFEST.bak"
+      echo "Added android.permission.$p"
+    fi
+  done
 fi
 PLIST=ios/Runner/Info.plist
 if [ -f "$PLIST" ] && ! grep -q "NSLocationWhenInUseUsageDescription" "$PLIST"; then

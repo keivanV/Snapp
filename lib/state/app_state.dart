@@ -206,25 +206,53 @@ class AppState extends ChangeNotifier {
   bool hasRealLocation = false;
   bool locating = false;
 
+  /// Asks for location permission if not granted yet.
+  /// Call after the main screen is shown, and again on the location button.
+  /// Returns null if allowed, otherwise a short Persian message.
+  Future<String?> ensureLocationPermission({bool openSettingsIfBlocked = true}) async {
+    try {
+      var perm = await Geolocator.checkPermission();
+      // Re-prompt while the OS still shows the system dialog.
+      if (perm == LocationPermission.denied ||
+          perm == LocationPermission.unableToDetermine) {
+        perm = await Geolocator.requestPermission();
+      }
+      if (perm == LocationPermission.whileInUse ||
+          perm == LocationPermission.always) {
+        return null;
+      }
+      if (perm == LocationPermission.deniedForever) {
+        if (openSettingsIfBlocked) {
+          await Geolocator.openAppSettings();
+        }
+        return 'دسترسی موقعیت بسته شده. در تنظیمات گوشی برای «سفرو» موقعیت مکانی را روشن کنید و دوباره دکمه لوکیشن را بزنید';
+      }
+      return 'برای نمایش موقعیت شما روی نقشه، اجازه دسترسی لازم است. دوباره دکمه لوکیشن را بزنید';
+    } catch (e) {
+      final msg = e.toString().toLowerCase();
+      if (msg.contains('permissions check failed') ||
+          msg.contains('no permissions found') ||
+          msg.contains('permission_denied') ||
+          msg.contains('invalid') ||
+          msg.contains('نامعتبر')) {
+        return 'درخواست مجوز ناموفق بود. اپ را کامل ببندید، از تنظیمات موقعیت را برای سفرو روشن کنید و دوباره دکمه لوکیشن را بزنید';
+      }
+      return 'خطا در درخواست مجوز موقعیت';
+    }
+  }
+
   /// Reads the device GPS. Returns an error message, or null on success.
+  /// Always re-requests permission when the user taps the location button.
   Future<String?> locate() async {
     if (locating) return null;
     locating = true;
     try {
-      LocationPermission perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied) {
-        perm = await Geolocator.requestPermission();
-      }
-      if (perm == LocationPermission.deniedForever) {
-        await Geolocator.openAppSettings();
-        return 'دسترسی موقعیت برای برنامه بسته شده؛ از تنظیمات گوشی «موقعیت مکانی» را برای سفرو روشن کنید';
-      }
-      if (perm == LocationPermission.denied) {
-        return 'دسترسی به موقعیت مکانی داده نشد';
-      }
+      final permErr = await ensureLocationPermission(openSettingsIfBlocked: true);
+      if (permErr != null) return permErr;
+
       if (!await Geolocator.isLocationServiceEnabled()) {
         await Geolocator.openLocationSettings();
-        return 'GPS گوشی خاموش است؛ آن را روشن کنید و دوباره بزنید';
+        return 'GPS گوشی خاموش است؛ آن را روشن کنید و دوباره دکمه لوکیشن را بزنید';
       }
 
       Position? pos;
@@ -234,7 +262,7 @@ class AppState extends ChangeNotifier {
           locationSettings: _settings(LocationAccuracy.high, 15),
         );
       } catch (_) {}
-      // 2) Android LocationManager / lower accuracy (devices without Play services, indoors)
+      // 2) Android LocationManager / lower accuracy (no Play services / indoors)
       if (pos == null) {
         try {
           pos = await Geolocator.getCurrentPosition(
@@ -248,7 +276,9 @@ class AppState extends ChangeNotifier {
           pos = await Geolocator.getLastKnownPosition();
         } catch (_) {}
       }
-      if (pos == null) return 'موقعیت دریافت نشد؛ به فضای باز بروید یا GPS را بررسی کنید';
+      if (pos == null) {
+        return 'موقعیت دریافت نشد؛ به فضای باز بروید یا GPS را روشن کنید و دوباره بزنید';
+      }
 
       final here = LatLng(pos.latitude, pos.longitude);
       final old = myPlace;
@@ -263,9 +293,10 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return null;
     } catch (_) {
-      return 'دریافت موقعیت ناموفق بود';
+      return 'دریافت موقعیت ناموفق بود. دوباره دکمه لوکیشن را بزنید';
     } finally {
       locating = false;
+      notifyListeners();
     }
   }
 

@@ -2,55 +2,61 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:google_fonts/google_fonts.dart';
 
-/// Brand colours — neutral, minimal. Ink + white surfaces, one calm blue
-/// accent used sparingly (map route, focus, links). Green is only used for
-/// "success" semantics.
+/// Brand — premium indigo + warm neutrals (travel app feel).
 class Brand {
-  static const ink = Color(0xFF14221C);
-  static const primary = Color(0xFF00D26A); // main green
-  static const primaryDeep = Color(0xFF00B35A);
-  static const primarySoft = Color(0xFFE8F8F0);
-  static const cyan = Color(0xFF2EDB93);
-  static const accent = Color(0xFF00C46A);
-  static const warn = Color(0xFFF5A623);
-  static const danger = Color(0xFFE5484D);
-  static const ok = Color(0xFF00D26A);
-  static const pink = Color(0xFFEC5B8A);
-  static const gold = Color(0xFFF5B83D);
-  static const violet = Color(0xFF27C97F);
-  static const coral = Color(0xFFFF7A59);
+  static const ink = Color(0xFF0F172A);
+  static const primary = Color(0xFF4F46E5); // indigo
+  static const primaryDeep = Color(0xFF3730A3);
+  static const primarySoft = Color(0xFFEEF2FF);
+  static const cyan = Color(0xFF6366F1);
+  static const accent = Color(0xFF4F46E5);
+  static const warn = Color(0xFFF59E0B);
+  static const danger = Color(0xFFEF4444);
+  static const ok = Color(0xFF10B981);
+  static const pink = Color(0xFFEC4899);
+  static const gold = Color(0xFFF59E0B);
+  static const violet = Color(0xFF7C3AED);
+  static const coral = Color(0xFFF97316);
 
-  /// Main button / accent gradient: fresh green (white text on top).
   static const gradient = LinearGradient(
-    colors: [Color(0xFF00D26A), Color(0xFF00C463)],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
+    colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
   );
-  static const gradientWarm = gradient;
+  static const gradientWarm = LinearGradient(
+    colors: [Color(0xFF818CF8), Color(0xFF4F46E5)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
   static const gradientNight = LinearGradient(
-    colors: [Color(0xFF00B35A), Color(0xFF008F48)],
+    colors: [Color(0xFF3730A3), Color(0xFF1E1B4B)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
   static const gradientAurora = LinearGradient(
-    colors: [Color(0xFF00D26A), Color(0xFF2EDB93)],
+    colors: [Color(0xFF818CF8), Color(0xFFA78BFA)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
   static const gradientGreen = gradient;
+  static const gradientViolet = LinearGradient(
+    colors: [Color(0xFF8B5CF6), Color(0xFF6D28D9)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
   static const gradientDanger = LinearGradient(
-    colors: [Color(0xFFEF5B60), Color(0xFFD93A40)],
+    colors: [Color(0xFFF87171), Color(0xFFDC2626)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
   static const gradientGold = LinearGradient(
-    colors: [Color(0xFFF7C24F), Color(0xFFF0A92B)],
+    colors: [Color(0xFFFBBF24), Color(0xFFD97706)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
-  static LinearGradient forMode(bool shop) => gradient;
-  static Color tintForMode(bool shop) => primary;
+  static LinearGradient forMode(bool shop) => shop ? gradientViolet : gradient;
+  static Color tintForMode(bool shop) => shop ? violet : primary;
 }
 
 /// Colours that depend on light/dark mode. More premium and softer.
@@ -69,29 +75,29 @@ class Palette {
 
   static const darkP = Palette(
     dark: true,
-    bg: Color(0xFF08130F),
-    surface: Color(0xFF0F1D17),
-    card: Color(0xFF14261E),
-    text: Color(0xFFF2FBF6),
-    sub: Color(0xFF8FA89B),
-    border: Color(0x1FFFFFFF),
+    bg: Color(0xFF0B0F1A),
+    surface: Color(0xFF121826),
+    card: Color(0xFF1A2234),
+    text: Color(0xFFF1F5F9),
+    sub: Color(0xFF94A3B8),
+    border: Color(0x1AFFFFFF),
   );
 
   static const lightP = Palette(
     dark: false,
-    bg: Color(0xFFFFFFFF),
+    bg: Color(0xFFF8FAFC),
     surface: Color(0xFFFFFFFF),
     card: Color(0xFFFFFFFF),
-    text: Color(0xFF14221C),
-    sub: Color(0xFF5C6B64),
-    border: Color(0xFFE5EBE7),
+    text: Color(0xFF0F172A),
+    sub: Color(0xFF64748B),
+    border: Color(0xFFE2E8F0),
   );
 
   /// Neutral fill for inputs, chips and unselected tiles.
-  Color get fill => dark ? const Color(0x14FFFFFF) : const Color(0xFFF4F6F5);
+  Color get fill => dark ? const Color(0x14FFFFFF) : const Color(0xFFF1F5F9);
 
   /// Slightly stronger neutral (pressed / secondary buttons).
-  Color get fillStrong => dark ? const Color(0x24FFFFFF) : const Color(0xFFE8EDEA);
+  Color get fillStrong => dark ? const Color(0x24FFFFFF) : const Color(0xFFE2E8F0);
 
   static Palette of(BuildContext c) =>
       Theme.of(c).brightness == Brightness.dark ? darkP : lightP;
@@ -119,7 +125,7 @@ ThemeData buildTheme(bool dark) {
     brightness: brightness,
   ).copyWith(
     primary: Brand.primary,
-    secondary: Brand.accent,
+    secondary: Brand.cyan,
     surface: p.surface,
     error: Brand.danger,
   );
@@ -147,7 +153,7 @@ ThemeData buildTheme(bool dark) {
     splashFactory: InkRipple.splashFactory,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: dark ? const Color(0x14FFFFFF) : const Color(0xFFF4F6F5),
+      fillColor: dark ? const Color(0x14FFFFFF) : const Color(0xFFF2F4F8),
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       hintStyle: TextStyle(color: p.sub),
       border: OutlineInputBorder(
@@ -167,20 +173,24 @@ ThemeData buildTheme(bool dark) {
       style: FilledButton.styleFrom(
         backgroundColor: Brand.primary,
         foregroundColor: Colors.white,
+        disabledForegroundColor: Colors.white70,
+        disabledBackgroundColor: const Color(0xFFC7D2FE),
         minimumSize: const Size(64, 52),
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 15),
+        textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: Brand.primary,
         foregroundColor: Colors.white,
+        disabledForegroundColor: Colors.white70,
+        disabledBackgroundColor: const Color(0xFFC7D2FE),
         minimumSize: const Size(64, 52),
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 15),
+        textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -246,7 +256,7 @@ ThemeData buildTheme(bool dark) {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       elevation: 0,
-      backgroundColor: dark ? const Color(0xFF1A2F25) : const Color(0xFF12261D),
+      backgroundColor: dark ? const Color(0xFF1A2234) : const Color(0xFF0F172A),
       contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),

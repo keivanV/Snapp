@@ -1208,7 +1208,7 @@ class _ShelfDelta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final up = amount > 0;
-    final c = up ? const Color(0xFF16A34A) : const Color(0xFFDC2626);
+    final c = up ? const Color(0xFF4B5563) : const Color(0xFFDC2626);
     final label = '${up ? '+' : '−'}${Fa.digits(amount.abs())}';
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

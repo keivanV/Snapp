@@ -150,7 +150,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                 traveled: stage >= 3 ? _track.slice(0, _t) : const [],
                 progress: stage >= 3 ? _t : 0,
                 flow: stage == 3,
-                colors: const [Color(0xFF16C784), Color(0xFF38D996), Color(0xFF27C97F)],
+                colors: const [Color(0xFF4B5563), Color(0xFF9CA3AF), Color(0xFF6B7280)],
               ),
               MarkerLayer(
                 markers: [

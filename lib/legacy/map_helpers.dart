@@ -8,44 +8,41 @@ import 'common.dart';
 import 'fx.dart';
 import 'map_fx.dart';
 
-/// Map tiles (ride + store): the same OpenStreetMap tiles as before (they load reliably), but
-/// recoloured by a matrix so the map reads white — parks lose their green and
-/// become soft grey — instead of the default beige/green. Dark mode inverts the
-/// tiles into a deep navy-violet map with light labels.
+/// Map tiles (ride + store): forced neutral white/grey — no green parks.
 const _darkMatrix = <double>[
-  -0.1743, -0.5865, -0.0592, 0, 205, //
-  -0.1743, -0.5865, -0.0592, 0, 200,
-  -0.1743, -0.5865, -0.0592, 0, 235,
+  -0.2126, -0.7152, -0.0722, 0, 255, //
+  -0.2126, -0.7152, -0.0722, 0, 255,
+  -0.2126, -0.7152, -0.0722, 0, 255,
   0, 0, 0, 1, 0,
 ];
 
-// light: ~90 % desaturated + a small lift with a faint lavender tint => pearl-white map
+// Pure white / light-grey map: full desaturation (kills green parks) + lift
 const _lightMatrix = <double>[
-  0.2913, 0.6437, 0.0650, 0, 8, //
-  0.1913, 0.7437, 0.0650, 0, 7,
-  0.1913, 0.6437, 0.1650, 0, 14,
+  0.2126, 0.7152, 0.0722, 0, 70, // grayscale + white lift
+  0.2126, 0.7152, 0.0722, 0, 70,
+  0.2126, 0.7152, 0.0722, 0, 70,
   0, 0, 0, 1, 0,
 ];
 
 /// Map tiles: OpenStreetMap first; if a tile fails (blocked network, TLS
-/// handshake errors) a second server is tried. Errors are swallowed so they do
-/// not flood the console, and failed tiles are retried when they come into view.
+/// Map tiles — free public servers, no API key.
+/// Primary: Esri Light Gray. Fallback: OSM.de (avoids carto/OSM.org handshake & key issues).
 TileLayer baseTiles(bool dark) => TileLayer(
-      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      fallbackUrl: 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-      userAgentPackageName: 'com.example.safaro',
-      maxNativeZoom: 19,
+      urlTemplate:
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      fallbackUrl: 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
+      userAgentPackageName: 'com.safaro.app',
+      maxNativeZoom: 16,
+      maxZoom: 19,
       evictErrorTileStrategy: EvictErrorTileStrategy.notVisibleRespectMargin,
       errorTileCallback: (tile, error, stackTrace) {},
-      tileBuilder: dark
-          ? (context, tileWidget, tile) => ColorFiltered(
-              colorFilter: ColorFilter.matrix(_darkMatrix),
-              child: tileWidget,
-            )
-          : null,
+      tileBuilder: (context, tileWidget, tile) => ColorFiltered(
+        colorFilter: ColorFilter.matrix(dark ? _darkMatrix : _lightMatrix),
+        child: tileWidget,
+      ),
     );
 
-/// Clean static route (white casing + green core). Used by the small maps; the
+/// Clean static route (white casing + indigo core). Used by the small maps; the
 /// main map uses the animated [RouteLayer] instead.
 List<Polyline> trafficLines(RouteOption r, {bool active = true}) {
   if (!active) {
@@ -55,9 +52,9 @@ List<Polyline> trafficLines(RouteOption r, {bool active = true}) {
     ];
   }
   return [
-    Polyline(points: r.points, strokeWidth: 16, color: const Color(0x336A4DFF)),
+    Polyline(points: r.points, strokeWidth: 16, color: const Color(0x334F46E5)),
     Polyline(points: r.points, strokeWidth: 10, color: const Color(0xF2FFFFFF)),
-    Polyline(points: r.points, strokeWidth: 6, color: const Color(0xFF6A5CFF)),
+    Polyline(points: r.points, strokeWidth: 6, color: const Color(0xFF4F46E5)),
   ];
 }
 

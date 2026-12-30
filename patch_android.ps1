@@ -4,6 +4,7 @@ if (-not (Test-Path $m)) { Write-Host "Manifest not found. Run 'flutter create -
 $t = [System.IO.File]::ReadAllText((Resolve-Path $m))
 $need = @(
   'android.permission.INTERNET',
+  'android.permission.ACCESS_NETWORK_STATE',
   'android.permission.ACCESS_FINE_LOCATION',
   'android.permission.ACCESS_COARSE_LOCATION'
 )

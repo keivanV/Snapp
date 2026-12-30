@@ -885,7 +885,7 @@ class _StoreScene {
       c.translate(-pos.dx, -pos.dy);
       _fp
         ..shader = null
-        ..color = (up ? const Color(0xFF16A34A) : const Color(0xFFDC2626)).withAlpha(_a8(0.96 * al));
+        ..color = (up ? const Color(0xFF4B5563) : const Color(0xFFDC2626)).withAlpha(_a8(0.96 * al));
       c.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(th / 2)), _fp);
       c.saveLayer(
         rect.inflate(4),
@@ -1610,7 +1610,7 @@ class _StoreScene {
         ? const Color(0xFF6B7280)
         : (left <= 3
             ? const Color(0xFFEF4444)
-            : (left <= 8 ? const Color(0xFFF59E0B) : const Color(0xFF22C55E)));
+            : (left <= 8 ? const Color(0xFFF59E0B) : const Color(0xFF6B7280)));
     final label = left == 0 ? 'ناموجود' : (left <= 3 ? 'فقط ${Fa.digits(left)}' : Fa.digits(left));
     final tp = _tp(label, const Color(0xFFFFFFFF), true);
     final k = hpx * 0.6 / 36.0;
@@ -1626,7 +1626,7 @@ class _StoreScene {
         Rect.fromCenter(center: Offset.zero, width: wpx, height: hpx), Radius.circular(hpx / 2));
     final glowA = pulse > 0 ? pulse * 0.6 : breathe * 0.35;
     if (glowA > 0) {
-      final gc = pulse > 0 ? (d > 0 ? const Color(0xFF22C55E) : const Color(0xFFEF4444)) : col;
+      final gc = pulse > 0 ? (d > 0 ? const Color(0xFF6B7280) : const Color(0xFFEF4444)) : col;
       _fp
         ..shader = null
         ..color = gc.withAlpha(_a8(glowA));
@@ -2135,7 +2135,7 @@ class _StoreScene {
           final b = Offset(r.right - 8, r.top + 8);
           _fp
             ..shader = null
-            ..color = const Color(0xFF22C55E);
+            ..color = const Color(0xFF6B7280);
           c.drawCircle(b, 9.5, _fp);
           _sp
             ..shader = null
@@ -2269,7 +2269,7 @@ class _StoreScene {
       final al = 1 - u;
       _fp
         ..shader = null
-        ..color = const Color(0xFF22C55E).withAlpha(_a8(al));
+        ..color = const Color(0xFF6B7280).withAlpha(_a8(al));
       c.drawRRect(
         RRect.fromRectAndRadius(
             Rect.fromCenter(center: pos, width: 38, height: 22), const Radius.circular(11)),

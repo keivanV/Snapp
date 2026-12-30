@@ -145,20 +145,20 @@ class GlassCard extends StatelessWidget {
         borderRadius: br,
         border: border
             ? Border.all(
-                color: p.dark ? p.border : const Color(0xFFE8EEEA),
+                color: p.dark ? p.border : const Color(0xFFE2E8F0),
                 width: p.dark ? 1 : 0.8,
               )
             : null,
         boxShadow: !shadow
             ? null
             : hasGrad
-                ? [BoxShadow(color: alpha(gradientTint(gradient!), .28), blurRadius: 20, offset: const Offset(0, 8))]
+                ? [BoxShadow(color: alpha(gradientTint(gradient!), .26), blurRadius: 22, offset: const Offset(0, 8))]
                 : p.dark
                     ? const [BoxShadow(color: Color(0x50000000), blurRadius: 18, offset: Offset(0, 8))]
                     : const [
-                        BoxShadow(color: Color(0x12000000), blurRadius: 32, offset: Offset(0, 12)),
-                        BoxShadow(color: Color(0x06000000), blurRadius: 8, offset: Offset(0, 3)),
-                        BoxShadow(color: Color(0x0400D26A), blurRadius: 20, offset: Offset(0, 4)),
+                        BoxShadow(color: Color(0x10000000), blurRadius: 28, offset: Offset(0, 10)),
+                        BoxShadow(color: Color(0x08000000), blurRadius: 8, offset: Offset(0, 3)),
+                        BoxShadow(color: Color(0x0A4F46E5), blurRadius: 18, offset: Offset(0, 4)),
                       ],
       ),
       child: child,
@@ -186,7 +186,7 @@ class GlassEdgePainter extends CustomPainter {
         ? [Colors.white.withAlpha(120), Colors.white.withAlpha(10), Colors.white.withAlpha(50)]
         : dark
             ? [Colors.white.withAlpha(66), Colors.white.withAlpha(10), Colors.white.withAlpha(26)]
-            : [Colors.white, const Color(0x1400D26A), const Color(0x1E2EDB93)];
+            : [Colors.white, const Color(0x14000000), const Color(0x12000000)];
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
@@ -223,7 +223,7 @@ class GradientButton extends StatelessWidget {
     this.height = 54,
   });
 
-  /// Snapp-style primary button: solid green, rounded rectangle, soft shadow.
+  /// Primary CTA: indigo gradient, white label.
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
@@ -240,9 +240,8 @@ class GradientButton extends StatelessWidget {
           decoration: BoxDecoration(
             gradient: gradient,
             borderRadius: BorderRadius.circular(r),
-            border: context.p.dark ? Border.all(color: const Color(0x26FFFFFF)) : null,
             boxShadow: enabled && !context.p.dark
-                ? [BoxShadow(color: alpha(tint, .22), blurRadius: 14, offset: const Offset(0, 6))]
+                ? [BoxShadow(color: alpha(tint, .28), blurRadius: 16, offset: const Offset(0, 6))]
                 : null,
           ),
           alignment: Alignment.center,
@@ -316,7 +315,7 @@ class SoftButton extends StatelessWidget {
               child: Text(label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 13.5)),
+                  style: TextStyle(color: c, fontWeight: FontWeight.w800, fontSize: 13.5, height: 1.2)),
             ),
           ],
         ),

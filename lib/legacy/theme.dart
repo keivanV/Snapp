@@ -4,16 +4,16 @@ import 'package:google_fonts/google_fonts.dart';
 
 /// Brand colours — fresh green on clean white (Snapp-style).
 class Brand {
-  static const primary = Color(0xFF00A859);
+  static const primary = Color(0xFF1F2937);
   static const primarySoft = Color(0xFF8BE3B8);
-  static const cyan = Color(0xFF38D996);
-  static const accent = Color(0xFF00C46A);
+  static const cyan = Color(0xFF9CA3AF);
+  static const accent = Color(0xFF374151);
   static const warn = Color(0xFFFFB020);
   static const danger = Color(0xFFFF4D6D);
-  static const ok = Color(0xFF22C55E);
-  static const pink = Color(0xFF4ADE80);
+  static const ok = Color(0xFF6B7280);
+  static const pink = Color(0xFF9CA3AF);
   static const gold = Color(0xFFFFC24B);
-  static const violet = Color(0xFF27C97F);
+  static const violet = Color(0xFF6B7280);
   static const coral = Color(0xFF008F4B);
 
   /// Ride mode — green.
@@ -30,7 +30,7 @@ class Brand {
     end: Alignment.bottomRight,
   );
   static const gradientGreen = LinearGradient(
-    colors: [Color(0xFF2EDB93), Color(0xFF16C784)],
+    colors: [Color(0xFF6B7280), Color(0xFF4B5563)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

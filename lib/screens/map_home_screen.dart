@@ -284,7 +284,7 @@ class _MapHomeScreenState extends State<MapHomeScreen> with SingleTickerProvider
         progress: onTrip ? (app.distanceDone / total).clamp(0.0, 1.0) : 0,
         colors: muted
             ? const [Color(0xFFB8C0C8), Color(0xFFB8C0C8)]
-            : const [Color(0xFF00D26A), Color(0xFF2EDB93), Color(0xFF00D26A)],
+            : const [Color(0xFF4F46E5), Color(0xFF818CF8), Color(0xFF4F46E5)],
         flow: !muted && phase != RidePhase.searching,
       ));
     }
@@ -297,7 +297,7 @@ class _MapHomeScreenState extends State<MapHomeScreen> with SingleTickerProvider
         key: const ValueKey('approach-route'),
         points: app.approachPath,
         traveled: app.approachTraveled,
-        colors: const [Color(0xFF14221C), Color(0xFF3A4A42), Color(0xFF14221C)],
+        colors: const [Color(0xFF3730A3), Color(0xFF6366F1), Color(0xFF3730A3)],
         progress: app.approachPath.length > 1 && app.approachTraveled.length > 1
             ? (app.approachTraveled.length / app.approachPath.length).clamp(0.0, 1.0)
             : 0,
@@ -329,7 +329,7 @@ class _MapHomeScreenState extends State<MapHomeScreen> with SingleTickerProvider
       markers.add(youAreHereMarker(AppState.myPlace.pos));
     }
     if (phase != RidePhase.idle && app.pickup != null) {
-      markers.add(pinMarker(app.pickup!.pos, Brand.accent, Icons.trip_origin_rounded));
+      markers.add(pinMarker(app.pickup!.pos, Brand.primary, Icons.trip_origin_rounded));
     }
     if (phase != RidePhase.idle && app.dest != null) {
       markers.add(pinMarker(app.dest!.pos, Brand.danger, Icons.flag_rounded));
@@ -538,7 +538,7 @@ class _MapHomeScreenState extends State<MapHomeScreen> with SingleTickerProvider
         ic = Icons.directions_car_rounded;
       case RidePhase.waiting:
         t = 'راننده رسید • کد سفر را اعلام کنید';
-        c = Brand.accent;
+        c = Brand.primary;
         ic = Icons.check_circle_rounded;
       default:
         final remain = max(0.0, (app.route?.distanceKm ?? 0) - app.distanceDone);
@@ -579,11 +579,13 @@ class _MapHomeScreenState extends State<MapHomeScreen> with SingleTickerProvider
         return const _DriverPanel();
       case RidePhase.completed:
         return GlassCard(
-          radius: 24,
-          padding: const EdgeInsets.all(22),
+          radius: 32,
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const _Handle(),
+              const SizedBox(height: 8),
               const Icon(Icons.check_circle_rounded, color: Brand.ok, size: 52),
               const SizedBox(height: 10),
               const Text('به مقصد رسیدید 🎉',
@@ -610,32 +612,55 @@ class _Handle extends StatelessWidget {
 }
 
 // ═════════════════════ idle ═════════════════════
+/// Same bottom-sheet language as the shops panel: one GlassCard (r=32),
+/// handle, content, GradientButton.
 class _IdlePanel extends StatelessWidget {
   final VoidCallback onDest;
   final void Function(Place?, String) onQuick;
   const _IdlePanel({required this.onDest, required this.onQuick});
 
-  Widget _quickTile(BuildContext context, IconData icon, String label, VoidCallback onTap) {
-    return Expanded(
-      child: Pressable(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 16, offset: const Offset(0, 4)),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: Brand.primary, size: 28),
-              const SizedBox(height: 8),
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-            ],
-          ),
+  Widget _quickCard(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    final p = context.p;
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        width: 118,
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+        decoration: BoxDecoration(
+          color: p.dark ? const Color(0x0FFFFFFF) : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.transparent, width: 1.8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: alpha(color, .14),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: p.text,
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -645,119 +670,124 @@ class _IdlePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
     final p = context.p;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+    return GlassCard(
+      radius: 32,
+      padding: const EdgeInsets.fromLTRB(0, 10, 0, 14),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Search bar floating style
-          Pressable(
-            onTap: onDest,
-            child: Container(
-              height: 58,
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, 6)),
-                ],
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.search_rounded, color: Brand.primary, size: 26),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text('کجا می‌خوای بری؟',
-                        style: TextStyle(color: p.sub, fontSize: 16, fontWeight: FontWeight.w600)),
-                  ),
-                ],
-              ),
+          Container(
+            width: 42,
+            height: 4,
+            decoration: BoxDecoration(
+              color: p.border,
+              borderRadius: BorderRadius.circular(4),
             ),
           ),
-          const SizedBox(height: 14),
-          // Quick tiles
-          Row(
-            children: [
-              _quickTile(context, Icons.home_rounded, 'خانه', () => onQuick(app.profile.home, 'خانه')),
-              const SizedBox(width: 10),
-              _quickTile(context, Icons.work_rounded, 'محل کار', () => onQuick(app.profile.work, 'محل کار')),
-              const SizedBox(width: 10),
-              _quickTile(context, Icons.shopping_bag_rounded, 'فروشگاه‌ها', () => app.setMode(ServiceMode.shop)),
-              const SizedBox(width: 10),
-              _quickTile(context, Icons.confirmation_number_rounded, 'گردونه شانس', () => Navigator.of(context).push(fadeRoute(const ClubScreen()))),
-            ],
-          ),
-          const SizedBox(height: 14),
-          // Bottom action card
-          GlassCard(
-            radius: 22,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Row(
+          const SizedBox(height: 12),
+          // Search row (same role as store list header)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Pressable(
+              onTap: onDest,
+              child: Container(
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: p.dark ? const Color(0x14FFFFFF) : const Color(0xFFF1F5F9),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: p.border),
+                ),
+                child: Row(
                   children: [
-                    const Icon(Icons.my_location_rounded, color: Brand.primary, size: 22),
+                    const Icon(Icons.search_rounded, color: Brand.primary, size: 24),
                     const SizedBox(width: 10),
-                    Expanded(child: Text('موقعیت فعلی شما', style: TextStyle(color: p.sub, fontSize: 13))),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text('بلوار صدرا، خیابان بهار', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
                     Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(color: Brand.primarySoft, borderRadius: BorderRadius.circular(12)),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.flash_on_rounded, color: Brand.primary, size: 18),
-                            SizedBox(width: 6),
-                            Text('سریع‌ترین مسیر', style: TextStyle(color: Brand.primary, fontWeight: FontWeight.w700, fontSize: 13)),
-                          ],
+                      child: Text(
+                        'کجا می‌خوای بری؟',
+                        style: TextStyle(
+                          color: p.sub,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Pressable(
-                      onTap: onDest,
-                      child: const Row(
-                        children: [
-                          Text('انتخاب مقصد', style: TextStyle(fontWeight: FontWeight.w700)),
-                          SizedBox(width: 4),
-                          Icon(Icons.location_on_rounded, color: Brand.primary, size: 20),
-                        ],
-                      ),
-                    ),
+                    Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: p.sub),
                   ],
                 ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: FilledButton(
-                    onPressed: onDest,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Brand.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text('درخواست سفر', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                        SizedBox(width: 8),
-                        Icon(Icons.arrow_back_rounded, size: 22),
-                      ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Row(
+              children: [
+                Icon(Icons.my_location_rounded, size: 15, color: Brand.primary),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'موقعیت فعلی • بلوار صدرا، خیابان بهار',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: p.sub,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          // Quick destinations — horizontal cards like store list
+          SizedBox(
+            height: 100,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              children: [
+                _quickCard(
+                  context,
+                  icon: Icons.home_rounded,
+                  label: 'خانه',
+                  color: Brand.primary,
+                  onTap: () => onQuick(app.profile.home, 'خانه'),
+                ),
+                const SizedBox(width: 10),
+                _quickCard(
+                  context,
+                  icon: Icons.work_rounded,
+                  label: 'محل کار',
+                  color: Brand.cyan,
+                  onTap: () => onQuick(app.profile.work, 'محل کار'),
+                ),
+                const SizedBox(width: 10),
+                _quickCard(
+                  context,
+                  icon: Icons.shopping_bag_rounded,
+                  label: 'فروشگاه‌ها',
+                  color: Brand.ok,
+                  onTap: () => app.setMode(ServiceMode.shop),
+                ),
+                const SizedBox(width: 10),
+                _quickCard(
+                  context,
+                  icon: Icons.confirmation_number_rounded,
+                  label: 'گردونه شانس',
+                  color: Brand.gold,
+                  onTap: () => Navigator.of(context).push(fadeRoute(const ClubScreen())),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: GradientButton(
+              label: 'درخواست سفر',
+              icon: Icons.directions_car_rounded,
+              onPressed: onDest,
             ),
           ),
         ],
@@ -807,8 +837,8 @@ class _PlanningSkeletonState extends State<_PlanningSkeleton>
   @override
   Widget build(BuildContext context) {
     final p = context.p;
-    final base = p.dark ? const Color(0x14FFFFFF) : const Color(0xFFEAF0EC);
-    final hi = p.dark ? const Color(0x29FFFFFF) : const Color(0xFFF7FAF8);
+    final base = p.dark ? const Color(0x14FFFFFF) : const Color(0xFFE8EEF6);
+    final hi = p.dark ? const Color(0x29FFFFFF) : const Color(0xFFF5F7FB);
     return AnimatedBuilder(
       animation: _c,
       builder: (_, __) {
@@ -882,16 +912,25 @@ class _PlanningPanel extends StatelessWidget {
     final ready = !app.loadingRoutes && app.route != null;
 
     return GlassCard(
-      radius: 24,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+      radius: 32,
+      padding: const EdgeInsets.fromLTRB(0, 10, 0, 14),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: h * .62),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const _Handle(),
+            Container(
+              width: 42,
+              height: 4,
+              decoration: BoxDecoration(
+                color: p.border,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            const SizedBox(height: 10),
             Flexible(
               child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -923,33 +962,39 @@ class _PlanningPanel extends StatelessWidget {
               ),
             ),
             if (ready)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  TextButton.icon(
-                    onPressed: () => _fareSheet(context, app),
-                    icon: const Icon(Icons.receipt_long_rounded, size: 18),
-                    label: const Text('جزئیات و تقسیم هزینه',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => showScheduleSheet(context),
-                    icon: const Icon(Icons.event_available_rounded, size: 18),
-                    label: const Text('رزرو برای بعد', style: TextStyle(fontWeight: FontWeight.w700)),
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TextButton.icon(
+                      onPressed: () => _fareSheet(context, app),
+                      icon: const Icon(Icons.receipt_long_rounded, size: 18),
+                      label: const Text('جزئیات و تقسیم هزینه',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => showScheduleSheet(context),
+                      icon: const Icon(Icons.event_available_rounded, size: 18),
+                      label: const Text('رزرو برای بعد', style: TextStyle(fontWeight: FontWeight.w700)),
+                    ),
+                  ],
+                ),
               ),
-            GradientButton(
-              label: ready
-                  ? 'درخواست ${app.vehicle.title} • ${Fa.toman(q.total)}'
-                  : 'درخواست سفر',
-              icon: app.vehicle.icon,
-              onPressed: ready
-                  ? () {
-                      final err = app.requestRide();
-                      if (err != null) toast(context, err, error: true);
-                    }
-                  : null,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: GradientButton(
+                label: ready
+                    ? 'درخواست ${app.vehicle.title} • ${Fa.toman(q.total)}'
+                    : 'درخواست سفر',
+                icon: app.vehicle.icon,
+                onPressed: ready
+                    ? () {
+                        final err = app.requestRide();
+                        if (err != null) toast(context, err, error: true);
+                      }
+                    : null,
+              ),
             ),
           ],
         ),
@@ -1164,7 +1209,7 @@ class _PlanningPanel extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _optChip(context, 'سفر آرام', Icons.volume_off_rounded, Brand.accent, app.quiet, true,
+          child: _optChip(context, 'سفر آرام', Icons.volume_off_rounded, Brand.primary, app.quiet, true,
               (v) => app.toggleQuiet(v)),
         ),
       ],
@@ -1584,7 +1629,7 @@ class _DriverPanel extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [alpha(Brand.primary, .2), alpha(Brand.cyan, .14)]),
+                gradient: LinearGradient(colors: [alpha(Brand.primary, .2), alpha(Brand.primary, .14)]),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(
@@ -1677,7 +1722,7 @@ class _DriverPanel extends StatelessWidget {
             GradientButton(
               label: 'سوار شدم',
               icon: Icons.directions_car_filled_rounded,
-              gradient: Brand.gradientGreen,
+              gradient: Brand.gradient,
               onPressed: app.boardNow,
             ),
           if (onTrip)
@@ -1826,7 +1871,7 @@ class _SplitFareState extends State<_SplitFare> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [alpha(Brand.accent, .16), alpha(Brand.primary, .08)]),
+        gradient: LinearGradient(colors: [alpha(Brand.primary, .16), alpha(Brand.primary, .08)]),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
@@ -1834,7 +1879,7 @@ class _SplitFareState extends State<_SplitFare> {
         children: [
           Row(
             children: [
-              const Icon(Icons.group_rounded, color: Brand.accent, size: 20),
+              const Icon(Icons.group_rounded, color: Brand.primary, size: 20),
               const SizedBox(width: 8),
               const Text('تقسیم هزینه بین همسفرها', style: TextStyle(fontWeight: FontWeight.w900)),
               const Spacer(),
@@ -1850,7 +1895,7 @@ class _SplitFareState extends State<_SplitFare> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: _n == i ? Brand.gradientGreen : null,
+                        gradient: _n == i ? Brand.gradient : null,
                         color: _n == i ? null : alpha(p.sub, .14),
                       ),
                       child: Text(Fa.digits(i),
@@ -1868,7 +1913,7 @@ class _SplitFareState extends State<_SplitFare> {
               Text('سهم هر نفر', style: TextStyle(color: p.sub)),
               const Spacer(),
               Text(Fa.toman(share),
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: Brand.accent)),
+                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: Brand.primary)),
             ],
           ),
           if (_n > 1) ...[
